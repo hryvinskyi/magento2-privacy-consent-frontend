@@ -1,0 +1,37 @@
+{
+    "name": "hryvinskyi/magento2-privacy-consent-frontend",
+    "description": "Consent checkboxes in Magento storefront forms (registration, contact, newsletter, product review, checkout), checked on the server and journaled, and the customer's consents page.",
+    "type": "magento2-module",
+    "version": "1.0.0",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Volodymyr Hryvinskyi",
+            "email": "volodymyr@hryvinskyi.com"
+        }
+    ],
+    "require": {
+        "php": "~8.1.0||~8.2.0||~8.3.0||~8.4.0||~8.5.0",
+        "magento/framework": "*",
+        "hryvinskyi/magento2-privacy-consent-api": "^1.0",
+        "hryvinskyi/magento2-privacy-consent": "^1.0",
+        "hryvinskyi/magento2-clock": "^1.0",
+        "hryvinskyi/magento2-theme-assets": "^1.0",
+        "magento/module-customer": "*",
+        "magento/module-contact": "*",
+        "magento/module-newsletter": "*",
+        "magento/module-review": "*",
+        "magento/module-checkout": "*",
+        "magento/module-quote": "*",
+        "magento/module-sales": "*",
+        "magento/module-store": "*"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Hryvinskyi\\PrivacyConsentFrontend\\": ""
+        }
+    }
+}

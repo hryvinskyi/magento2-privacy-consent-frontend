@@ -1,0 +1,17 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+namespace Magento\Framework\Session;
+
+/**
+ * @method $this setFormData(array<string, mixed> $data)
+ * @method array<string, mixed>|null getFormData(bool $clear = false)
+ * @method $this unsFormData()
+ */
+class Generic
+{
+}

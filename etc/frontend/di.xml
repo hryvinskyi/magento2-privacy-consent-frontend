@@ -1,0 +1,86 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- One refusal observer for each form, each with its own binding. The forms that return the visitor to a page the
+         store does not cache keep the posted ticks for it; the footer newsletter and review forms return to cached
+         pages and keep none -->
+    <virtualType name="Hryvinskyi\PrivacyConsentFrontend\Observer\RefuseMissingRegistrationConsent"
+                 type="Hryvinskyi\PrivacyConsentFrontend\Observer\RefuseMissingConsent">
+        <arguments>
+            <argument name="binding" xsi:type="object">Hryvinskyi\PrivacyConsentFrontend\Model\Form\Binding\RegistrationBinding</argument>
+            <argument name="rememberTicks" xsi:type="boolean">true</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Hryvinskyi\PrivacyConsentFrontend\Observer\RefuseMissingContactConsent"
+                 type="Hryvinskyi\PrivacyConsentFrontend\Observer\RefuseMissingConsent">
+        <arguments>
+            <argument name="binding" xsi:type="object">Hryvinskyi\PrivacyConsentFrontend\Model\Form\Binding\ContactBinding</argument>
+            <argument name="rememberTicks" xsi:type="boolean">true</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Hryvinskyi\PrivacyConsentFrontend\Observer\RefuseMissingReviewConsent"
+                 type="Hryvinskyi\PrivacyConsentFrontend\Observer\RefuseMissingConsent">
+        <arguments>
+            <argument name="binding" xsi:type="object">Hryvinskyi\PrivacyConsentFrontend\Model\Form\Binding\ReviewBinding</argument>
+        </arguments>
+    </virtualType>
+
+    <virtualType name="Hryvinskyi\PrivacyConsentFrontend\Observer\RefuseMissingNewsletterConsent"
+                 type="Hryvinskyi\PrivacyConsentFrontend\Observer\RefuseMissingConsent">
+        <arguments>
+            <argument name="binding" xsi:type="object">Hryvinskyi\PrivacyConsentFrontend\Model\Form\Binding\NewsletterBinding</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Hryvinskyi\PrivacyConsentFrontend\Observer\RefuseMissingNewsletterAccountConsent"
+                 type="Hryvinskyi\PrivacyConsentFrontend\Observer\RefuseMissingConsent">
+        <arguments>
+            <argument name="binding" xsi:type="object">Hryvinskyi\PrivacyConsentFrontend\Model\Form\Binding\NewsletterAccountBinding</argument>
+            <argument name="rememberTicks" xsi:type="boolean">true</argument>
+        </arguments>
+    </virtualType>
+
+    <!-- The review form keeps its input in the review session -->
+    <type name="Hryvinskyi\PrivacyConsentFrontend\Model\Form\Binding\ReviewBinding">
+        <arguments>
+            <argument name="reviewSession" xsi:type="object">Magento\Review\Model\Session</argument>
+        </arguments>
+    </type>
+
+    <!-- The consents ticked in a newsletter form are journaled once the subscription was saved, under the form
+         of the action that asked for it (full action names in lower case) -->
+    <type name="Magento\Newsletter\Model\SubscriptionManagerInterface">
+        <plugin name="hryvinskyi_privacy_consent_newsletter"
+                type="Hryvinskyi\PrivacyConsentFrontend\Plugin\Newsletter\RecordSubscriptionConsent"/>
+    </type>
+    <type name="Hryvinskyi\PrivacyConsentFrontend\Plugin\Newsletter\RecordSubscriptionConsent">
+        <arguments>
+            <argument name="formCodes" xsi:type="array">
+                <item name="newsletter_subscriber_new" xsi:type="string">newsletter</item>
+                <item name="newsletter_manage_save" xsi:type="string">newsletter_account</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!-- The consents ticked in the contact form are journaled once its message was sent -->
+    <type name="Magento\Contact\Model\MailInterface">
+        <plugin name="hryvinskyi_privacy_consent_contact"
+                type="Hryvinskyi\PrivacyConsentFrontend\Plugin\Contact\RecordContactConsent"/>
+    </type>
+
+    <!-- The checkout page's consents component gets the consents of the checkout form. The platform declares this
+         argument in its storefront area file, so an item given in the global file would be replaced, not merged -->
+    <type name="Magento\Checkout\Block\Onepage">
+        <arguments>
+            <argument name="layoutProcessors" xsi:type="array">
+                <item name="privacyConsents" xsi:type="object">Hryvinskyi\PrivacyConsentFrontend\Model\Checkout\ConsentsLayoutProcessor</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

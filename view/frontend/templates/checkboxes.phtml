@@ -1,0 +1,71 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+declare(strict_types=1);
+
+use Hryvinskyi\PrivacyConsentFrontend\ViewModel\ConsentCheckboxes;
+use Hryvinskyi\ThemeAssets\Api\AssetRendererInterface;
+
+/**
+ * The consent boxes of one form: one box per consent the form shows, posting privacy_consent[<code>] with the id of
+ * the version printed. The markup is the same for every visitor of the store view, so the page stays cacheable; a
+ * box is ticked only when the view model restores that tick. A required box carries its hidden message for the
+ * client-side check, whose script is requested as an external deferred file. Prints nothing when the form shows no
+ * consent.
+ *
+ * @var \Hryvinskyi\PrivacyConsentFrontend\Block\ConsentCheckboxes $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+$viewModel = $block->getData('view_model');
+$assetRenderer = $block->getData('asset_renderer');
+if (!$viewModel instanceof ConsentCheckboxes || !$assetRenderer instanceof AssetRendererInterface) {
+    return;
+}
+
+$formCode = $block->getFormCode();
+$shownConsents = $viewModel->forForm($formCode);
+if ($shownConsents === []) {
+    return;
+}
+$formId = $block->getFormId();
+$tickedCodes = $viewModel->tickedCodes($formCode);
+?>
+<div class="privacy-consents" data-privacy-consents="<?= $escaper->escapeHtmlAttr($formCode) ?>">
+    <?php foreach ($shownConsents as $shown): ?>
+        <?php
+        $code = $shown->getConsent()->getCode();
+        $elementId = 'privacy-consent-' . $formCode . '-' . $code;
+        $required = $shown->getVersion()->isRequired();
+        ?>
+        <div class="field choice privacy-consent<?= $required ? ' required' : '' ?>">
+            <input type="checkbox"
+                   class="checkbox"
+                   name="privacy_consent[<?= $escaper->escapeHtmlAttr($code) ?>]"
+                   value="<?= (int)$shown->getVersion()->getId() ?>"
+                   id="<?= $escaper->escapeHtmlAttr($elementId) ?>"
+                   <?php if ($formId !== null): ?>form="<?= $escaper->escapeHtmlAttr($formId) ?>"<?php endif; ?>
+                   <?php if ($required): ?>data-privacy-consent-required="1"
+                   aria-describedby="<?= $escaper->escapeHtmlAttr($elementId . '-error') ?>"<?php endif; ?>
+                   <?= in_array($code, $tickedCodes, true) ? 'checked' : '' ?>>
+            <label class="label" for="<?= $escaper->escapeHtmlAttr($elementId) ?>"><?=
+                /* @noEscape */ $viewModel->label($shown)
+            ?></label>
+            <?php if ($required): ?>
+                <div class="mage-error" id="<?= $escaper->escapeHtmlAttr($elementId . '-error') ?>" hidden><?=
+                    $escaper->escapeHtml(__('This is a required field.'))
+                ?></div>
+            <?php endif; ?>
+        </div>
+    <?php endforeach; ?>
+</div>
+<?= /* @noEscape */ $assetRenderer->renderScript(
+    'Hryvinskyi_PrivacyConsentFrontend::js/privacy-consent.js',
+    AssetRendererInterface::RENDER_EXTERNAL,
+    AssetRendererInterface::LOAD_DEFER,
+    AssetRendererInterface::PRELOAD_DISABLED
+) ?>

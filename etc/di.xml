@@ -1,0 +1,120 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Hryvinskyi\PrivacyConsentFrontend\Model\Form\RefusedTicksInterface"
+                type="Hryvinskyi\PrivacyConsentFrontend\Model\Form\RefusedTicks"/>
+    <!-- Seconds the ticks of a refused submission wait for the form to show again -->
+    <type name="Hryvinskyi\PrivacyConsentFrontend\Model\Form\RefusedTicks">
+        <arguments>
+            <argument name="lifetime" xsi:type="number">300</argument>
+        </arguments>
+    </type>
+
+    <preference for="Hryvinskyi\PrivacyConsentFrontend\Model\Withdrawal\ClientAddressInterface"
+                type="Hryvinskyi\PrivacyConsentFrontend\Model\Withdrawal\StorefrontClientAddress"/>
+
+    <!-- A journal failure after a form's action succeeded is logged to the privacy consent log -->
+    <type name="Hryvinskyi\PrivacyConsentFrontend\Model\Journal\SubmissionRecorder">
+        <arguments>
+            <argument name="logger" xsi:type="object">Hryvinskyi\PrivacyConsent\Model\Log\Logger</argument>
+        </arguments>
+    </type>
+
+    <!-- The forms the consent checkboxes appear in; the admin offers exactly these -->
+    <virtualType name="Hryvinskyi\PrivacyConsentFrontend\Model\Form\RegistrationForm"
+                 type="Hryvinskyi\PrivacyConsentFrontend\Model\Form\FormProvider">
+        <arguments>
+            <argument name="code" xsi:type="string">registration</argument>
+            <argument name="label" xsi:type="string">Customer registration</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Hryvinskyi\PrivacyConsentFrontend\Model\Form\ContactForm"
+                 type="Hryvinskyi\PrivacyConsentFrontend\Model\Form\FormProvider">
+        <arguments>
+            <argument name="code" xsi:type="string">contact</argument>
+            <argument name="label" xsi:type="string">Contact us</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Hryvinskyi\PrivacyConsentFrontend\Model\Form\ReviewForm"
+                 type="Hryvinskyi\PrivacyConsentFrontend\Model\Form\FormProvider">
+        <arguments>
+            <argument name="code" xsi:type="string">review</argument>
+            <argument name="label" xsi:type="string">Product review</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Hryvinskyi\PrivacyConsentFrontend\Model\Form\NewsletterForm"
+                 type="Hryvinskyi\PrivacyConsentFrontend\Model\Form\FormProvider">
+        <arguments>
+            <argument name="code" xsi:type="string">newsletter</argument>
+            <argument name="label" xsi:type="string">Newsletter subscription (footer)</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Hryvinskyi\PrivacyConsentFrontend\Model\Form\NewsletterAccountForm"
+                 type="Hryvinskyi\PrivacyConsentFrontend\Model\Form\FormProvider">
+        <arguments>
+            <argument name="code" xsi:type="string">newsletter_account</argument>
+            <argument name="label" xsi:type="string">Newsletter subscription (customer account)</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Hryvinskyi\PrivacyConsentFrontend\Model\Form\CheckoutForm"
+                 type="Hryvinskyi\PrivacyConsentFrontend\Model\Form\FormProvider">
+        <arguments>
+            <argument name="code" xsi:type="string">checkout</argument>
+            <argument name="label" xsi:type="string">Checkout (place order)</argument>
+        </arguments>
+    </virtualType>
+    <type name="Hryvinskyi\PrivacyConsent\Model\Form\FormPool">
+        <arguments>
+            <argument name="providers" xsi:type="array">
+                <item name="registration" xsi:type="object">Hryvinskyi\PrivacyConsentFrontend\Model\Form\RegistrationForm</item>
+                <item name="contact" xsi:type="object">Hryvinskyi\PrivacyConsentFrontend\Model\Form\ContactForm</item>
+                <item name="review" xsi:type="object">Hryvinskyi\PrivacyConsentFrontend\Model\Form\ReviewForm</item>
+                <item name="newsletter" xsi:type="object">Hryvinskyi\PrivacyConsentFrontend\Model\Form\NewsletterForm</item>
+                <item name="newsletter_account" xsi:type="object">Hryvinskyi\PrivacyConsentFrontend\Model\Form\NewsletterAccountForm</item>
+                <item name="checkout" xsi:type="object">Hryvinskyi\PrivacyConsentFrontend\Model\Form\CheckoutForm</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!-- What the store does when a customer withdraws a consent that lists the action -->
+    <type name="Hryvinskyi\PrivacyConsent\Model\Withdrawal\WithdrawalActionPool">
+        <arguments>
+            <argument name="actions" xsi:type="array">
+                <item name="newsletter_unsubscribe" xsi:type="object">Hryvinskyi\PrivacyConsentFrontend\Model\Withdrawal\NewsletterUnsubscribe</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!-- An unsubscribe wherever it happens is journaled; a failure to journal it is logged to the consent log -->
+    <type name="Hryvinskyi\PrivacyConsentFrontend\Observer\RecordUnsubscribeWithdrawal">
+        <arguments>
+            <argument name="logger" xsi:type="object">Hryvinskyi\PrivacyConsent\Model\Log\Logger</argument>
+            <argument name="withdrawalActionCode" xsi:type="const">Hryvinskyi\PrivacyConsentFrontend\Model\Withdrawal\NewsletterUnsubscribe::CODE</argument>
+        </arguments>
+    </type>
+
+    <!-- The storefront places an order through these two services over the REST API, which runs outside the
+         storefront area, so the checkout consents are checked and journaled here: refused before the order is
+         placed, journaled once it exists -->
+    <type name="Magento\Checkout\Api\PaymentInformationManagementInterface">
+        <plugin name="hryvinskyi_privacy_consent_checkout"
+                type="Hryvinskyi\PrivacyConsentFrontend\Plugin\Checkout\CustomerCheckoutConsents"/>
+    </type>
+    <type name="Magento\Checkout\Api\GuestPaymentInformationManagementInterface">
+        <plugin name="hryvinskyi_privacy_consent_checkout"
+                type="Hryvinskyi\PrivacyConsentFrontend\Plugin\Checkout\GuestCheckoutConsents"/>
+    </type>
+    <!-- A failure to journal a placed order's consents is logged to the privacy consent log -->
+    <type name="Hryvinskyi\PrivacyConsentFrontend\Model\Checkout\CheckoutConsentJournal">
+        <arguments>
+            <argument name="logger" xsi:type="object">Hryvinskyi\PrivacyConsent\Model\Log\Logger</argument>
+        </arguments>
+    </type>
+</config>

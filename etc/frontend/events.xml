@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="controller_action_predispatch_customer_account_createpost">
+        <observer name="hryvinskyi_privacy_consent_registration"
+                  instance="Hryvinskyi\PrivacyConsentFrontend\Observer\RefuseMissingRegistrationConsent"/>
+    </event>
+    <event name="controller_action_predispatch_contact_index_post">
+        <observer name="hryvinskyi_privacy_consent_contact"
+                  instance="Hryvinskyi\PrivacyConsentFrontend\Observer\RefuseMissingContactConsent"/>
+    </event>
+    <event name="controller_action_predispatch_review_product_post">
+        <observer name="hryvinskyi_privacy_consent_review"
+                  instance="Hryvinskyi\PrivacyConsentFrontend\Observer\RefuseMissingReviewConsent"/>
+    </event>
+    <event name="controller_action_predispatch_newsletter_subscriber_new">
+        <observer name="hryvinskyi_privacy_consent_newsletter"
+                  instance="Hryvinskyi\PrivacyConsentFrontend\Observer\RefuseMissingNewsletterConsent"/>
+    </event>
+    <event name="controller_action_predispatch_newsletter_manage_save">
+        <observer name="hryvinskyi_privacy_consent_newsletter_account"
+                  instance="Hryvinskyi\PrivacyConsentFrontend\Observer\RefuseMissingNewsletterAccountConsent"/>
+    </event>
+    <event name="customer_register_success">
+        <observer name="hryvinskyi_privacy_consent_registration_record"
+                  instance="Hryvinskyi\PrivacyConsentFrontend\Observer\RecordRegistrationConsent"/>
+    </event>
+    <event name="review_save_after">
+        <observer name="hryvinskyi_privacy_consent_review_record"
+                  instance="Hryvinskyi\PrivacyConsentFrontend\Observer\RecordReviewConsent"/>
+    </event>
+</config>

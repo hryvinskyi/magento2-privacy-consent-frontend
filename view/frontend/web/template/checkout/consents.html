@@ -1,0 +1,29 @@
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<!-- ko let: {block: $data.forMethod($parents)} -->
+<div class="privacy-consents fieldset" data-bind="foreach: consents">
+    <div class="field choice privacy-consent" data-bind="css: {required: required}">
+        <input type="checkbox"
+               class="checkbox"
+               data-bind="attr: {
+                   id: $parent.boxId(block.method, code),
+                   name: $parent.boxName(block.method, code),
+                   'aria-describedby': required ? $parent.boxId(block.method, code) + '-error' : null
+               },
+               checkedValue: code,
+               checked: block.selection.ticked">
+        <label class="label" data-bind="attr: {for: $parent.boxId(block.method, code)}, html: label"></label>
+        <!-- ko if: required -->
+        <div class="mage-error"
+             data-bind="attr: {id: $parent.boxId(block.method, code) + '-error'},
+                        visible: block.selection.isMissing(code),
+                        text: message"></div>
+        <!-- /ko -->
+    </div>
+</div>
+<!-- /ko -->

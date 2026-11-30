@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="customer_account"/>
+    <head>
+        <title>Privacy Consents</title>
+    </head>
+    <body>
+        <referenceContainer name="content">
+            <!-- A customer's own consents: the page must never be served from the full-page cache -->
+            <block class="Magento\Framework\View\Element\Template" name="privacyconsent.consents"
+                   template="Hryvinskyi_PrivacyConsentFrontend::consents.phtml" cacheable="false">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">Hryvinskyi\PrivacyConsentFrontend\ViewModel\CustomerConsents</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

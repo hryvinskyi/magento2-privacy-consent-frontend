@@ -1,0 +1,90 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+declare(strict_types=1);
+
+use Hryvinskyi\PrivacyConsentFrontend\ViewModel\CustomerConsents;
+
+/**
+ * The signed-in customer's consents: one row for each consent the store view shows, with the state the customer's
+ * latest record gives it, the version and form of that record and its date. A consent the customer may withdraw
+ * has a withdraw form. The block places no layout around itself, so another page can show it.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+$viewModel = $block->getData('view_model');
+if (!$viewModel instanceof CustomerConsents) {
+    return;
+}
+
+$states = $viewModel->forCurrentCustomer();
+$none = '—';
+?>
+<?php if ($states === []): ?>
+    <div class="message info empty">
+        <span><?= $escaper->escapeHtml(__('You have not given any consent yet.')) ?></span>
+    </div>
+<?php else: ?>
+    <div class="table-wrapper privacy-consents-wrapper">
+        <table class="data table privacy-consents">
+            <caption class="table-caption"><?= $escaper->escapeHtml(__('Privacy Consents')) ?></caption>
+            <thead>
+                <tr>
+                    <th scope="col" class="col consent"><?= $escaper->escapeHtml(__('Consent')) ?></th>
+                    <th scope="col" class="col state"><?= $escaper->escapeHtml(__('State')) ?></th>
+                    <th scope="col" class="col version"><?= $escaper->escapeHtml(__('Version')) ?></th>
+                    <th scope="col" class="col form"><?= $escaper->escapeHtml(__('Form')) ?></th>
+                    <th scope="col" class="col date"><?= $escaper->escapeHtml(__('Date')) ?></th>
+                    <th scope="col" class="col actions"><?= $escaper->escapeHtml(__('Action')) ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($states as $state): ?>
+                    <?php
+                    $consent = $state->getConsent();
+                    $record = $state->getLatestRecord();
+                    $version = $state->getVersionNumber();
+                    $formLabel = $record === null ? $none : $viewModel->formLabel($record->getFormCode());
+                    $date = $record === null ? $none : $viewModel->formatDate($record->getCreatedAt());
+                    ?>
+                    <tr>
+                        <td data-th="<?= $escaper->escapeHtmlAttr(__('Consent')) ?>" class="col consent"><?=
+                            $escaper->escapeHtml($consent->getTitle())
+                        ?></td>
+                        <td data-th="<?= $escaper->escapeHtmlAttr(__('State')) ?>" class="col state">
+                            <?= $escaper->escapeHtml($viewModel->stateLabel($state)) ?>
+                        </td>
+                        <td data-th="<?= $escaper->escapeHtmlAttr(__('Version')) ?>" class="col version"><?=
+                            $escaper->escapeHtml($version === null ? $none : (string)$version)
+                        ?></td>
+                        <td data-th="<?= $escaper->escapeHtmlAttr(__('Form')) ?>" class="col form"><?=
+                            $escaper->escapeHtml($formLabel)
+                        ?></td>
+                        <td data-th="<?= $escaper->escapeHtmlAttr(__('Date')) ?>" class="col date"><?=
+                            $escaper->escapeHtml($date)
+                        ?></td>
+                        <td data-th="<?= $escaper->escapeHtmlAttr(__('Action')) ?>" class="col actions">
+                            <?php if ($state->canWithdraw()): ?>
+                                <form action="<?= $escaper->escapeUrl($viewModel->withdrawUrl()) ?>" method="post">
+                                    <input type="hidden" name="form_key"
+                                           value="<?= $escaper->escapeHtmlAttr($viewModel->formKey()) ?>">
+                                    <input type="hidden" name="consent"
+                                           value="<?= $escaper->escapeHtmlAttr($consent->getCode()) ?>">
+                                    <button type="submit" class="action withdraw">
+                                        <span><?= $escaper->escapeHtml(__('Withdraw')) ?></span>
+                                    </button>
+                                </form>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+<?php endif; ?>

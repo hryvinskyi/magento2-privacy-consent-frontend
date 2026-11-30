@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <!-- A subscription ends on the storefront, through an e-mail link, in the admin and through the API: all of
+         them save the subscriber -->
+    <event name="newsletter_subscriber_save_after">
+        <observer name="hryvinskyi_privacy_consent_unsubscribe"
+                  instance="Hryvinskyi\PrivacyConsentFrontend\Observer\RecordUnsubscribeWithdrawal"/>
+    </event>
+</config>

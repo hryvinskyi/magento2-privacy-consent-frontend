@@ -1,0 +1,16 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+namespace Magento\Customer\Model;
+
+/**
+ * @method $this setCustomerFormData(array<string, mixed> $data)
+ * @method array<string, mixed>|null getCustomerFormData(bool $clear = false)
+ */
+class Session
+{
+}
