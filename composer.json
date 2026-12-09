@@ -2,7 +2,7 @@
     "name": "hryvinskyi/magento2-privacy-consent-frontend",
     "description": "Consent checkboxes in Magento storefront forms (registration, contact, newsletter, product review, checkout), checked on the server and journaled, and the customer's consents page.",
     "type": "magento2-module",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "license": "MIT",
     "authors": [
         {
@@ -25,6 +25,10 @@
         "magento/module-quote": "*",
         "magento/module-sales": "*",
         "magento/module-store": "*"
+    },
+    "suggest": {
+        "hryvinskyi/magento2-customer-sign-in-privacy-consent": "Keeps the consents page open for a customer who owes a second sign-in step",
+        "hryvinskyi/magento2-privacy-consent-gdpr-frontend": "Shows the consents on the Privacy Settings page of hryvinskyi/magento2-gdpr-frontend"
     },
     "autoload": {
         "files": [
