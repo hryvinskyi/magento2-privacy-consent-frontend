@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\PrivacyConsentFrontend\Test\Integration\Controller;
 
+use Hryvinskyi\ClientAddress\Api\ClientAddressInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\Data\ConsentInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\Data\ConsentRecordInterface;
 use Hryvinskyi\PrivacyConsentFrontend\Test\Integration\Fixture\Consents;
@@ -56,8 +57,9 @@ abstract class FormControllerCase extends AbstractController
         $server = $current instanceof Parameters ? $current->toArray() : [];
         $server['REMOTE_ADDR'] = self::CLIENT_ADDRESS;
         $request->setServer(new Parameters($server));
-        // A fixture may already have asked for the address, and the service keeps the first answer it computed
+        // A fixture may already have asked for the address, and the services keep the first answer they computed
         $this->_objectManager->removeSharedInstance(RemoteAddress::class);
+        $this->_objectManager->removeSharedInstance(ClientAddressInterface::class, true);
 
         return $request;
     }

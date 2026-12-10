@@ -9,20 +9,20 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\PrivacyConsentFrontend\Test\Unit\Model\Withdrawal;
 
+use Hryvinskyi\ClientAddress\Api\ClientAddressInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\ConsentRepositoryInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\ConsentWithdrawalInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\Data\ConsentInterface;
 use Hryvinskyi\PrivacyConsentFrontend\Model\Withdrawal\AccountWithdrawal;
 use Magento\Customer\Model\Session;
 use Magento\Framework\Exception\LocalizedException;
-use Magento\Framework\HTTP\PhpEnvironment\RemoteAddress;
 use Magento\Store\Api\Data\StoreInterface;
 use Magento\Store\Model\StoreManagerInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A withdrawal on the consents page is made for the signed-in customer in the store view the page was listed for
- * (not the store view their account was created in), with the client's address, or none when the request carries
+ * (not the store view their account was created in), with the store's visitor address, or none when the request carries
  * none, and answers with the sentence that names the consent.
  */
 class AccountWithdrawalTest extends TestCase
@@ -31,32 +31,32 @@ class AccountWithdrawalTest extends TestCase
     private const STORE_ID = 3;
 
     /**
-     * @param string|false $remoteAddress What the request reports as the client's address
+     * @param string $visitorAddress The store's visitor address of the request, '' when unknown
      * @param string|null $passedOn
      * @return void
      * @dataProvider clientAddresses
      */
     public function testTheCustomerWithdrawsInTheCurrentStoreViewFromTheirAddress(
-        string|false $remoteAddress,
+        string $visitorAddress,
         ?string $passedOn
     ): void {
         $service = $this->createMock(ConsentWithdrawalInterface::class);
         $service->expects(self::once())->method('withdraw')
             ->with(self::CUSTOMER_ID, 'marketing', self::STORE_ID, $passedOn);
 
-        $sentence = $this->withdrawal($service, $remoteAddress)->withdraw('marketing');
+        $sentence = $this->withdrawal($service, $visitorAddress)->withdraw('marketing');
 
         self::assertSame('You withdrew your consent to "Marketing mails".', (string)$sentence);
     }
 
     /**
-     * @return array<string, array{string|false, string|null}>
+     * @return array<string, array{string, string|null}>
      */
     public static function clientAddresses(): array
     {
         return [
             'an address' => ['203.0.113.77', '203.0.113.77'],
-            'no address' => [false, null],
+            'no address' => ['', null],
         ];
     }
 
@@ -78,10 +78,10 @@ class AccountWithdrawalTest extends TestCase
      * The use case for the customer, in store view 3, over a consent "marketing" titled "Marketing mails"
      *
      * @param ConsentWithdrawalInterface $service
-     * @param string|false $remoteAddress
+     * @param string $visitorAddress
      * @return AccountWithdrawal
      */
-    private function withdrawal(ConsentWithdrawalInterface $service, string|false $remoteAddress): AccountWithdrawal
+    private function withdrawal(ConsentWithdrawalInterface $service, string $visitorAddress): AccountWithdrawal
     {
         $consent = $this->createMock(ConsentInterface::class);
         $consent->method('getTitle')->willReturn('Marketing mails');
@@ -97,8 +97,8 @@ class AccountWithdrawalTest extends TestCase
         $store->method('getId')->willReturn((string)self::STORE_ID);
         $storeManager = $this->createMock(StoreManagerInterface::class);
         $storeManager->method('getStore')->willReturn($store);
-        $address = $this->createMock(RemoteAddress::class);
-        $address->method('getRemoteAddress')->willReturn($remoteAddress);
+        $address = $this->createMock(ClientAddressInterface::class);
+        $address->method('current')->willReturn($visitorAddress);
 
         return new AccountWithdrawal($service, $consents, $session, $storeManager, $address);
     }

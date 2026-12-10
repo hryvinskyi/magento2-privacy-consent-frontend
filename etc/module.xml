@@ -13,6 +13,7 @@
             <module name="Hryvinskyi_PrivacyConsentApi"/>
             <module name="Hryvinskyi_PrivacyConsent"/>
             <module name="Hryvinskyi_Clock"/>
+            <module name="Hryvinskyi_ClientAddress"/>
             <module name="Hryvinskyi_ThemeAssets"/>
             <module name="Magento_Customer"/>
             <module name="Magento_Contact"/>

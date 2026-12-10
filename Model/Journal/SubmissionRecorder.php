@@ -9,13 +9,13 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\PrivacyConsentFrontend\Model\Journal;
 
+use Hryvinskyi\ClientAddress\Api\ClientAddressInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\ConsentConfigInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\ConsentRecorderInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\ConsentSubmissionFactoryInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\Data\ConsentSubjectInterface;
 use Hryvinskyi\PrivacyConsentFrontend\Model\Form\PostedConsents;
 use Magento\Framework\App\RequestInterface;
-use Magento\Framework\HTTP\PhpEnvironment\RemoteAddress;
 use Magento\Store\Model\StoreManagerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -23,10 +23,10 @@ use Psr\Log\LoggerInterface;
  * Journals the boxes ticked in the current request once a form's action has succeeded
  *
  * The submission is built from the request's ticked boxes (each with the version id it showed), the current store
- * view and the client's address. A form is journaled at most once per request. The form's action has already
- * succeeded, so nothing here reaches its caller: a failure is logged with its class and code only, never with the
- * person's e-mail or address. Nothing is journaled when no box was ticked or consents are switched off in the
- * store view.
+ * view and the store's visitor address of the request. A form is journaled at most once per request. The form's
+ * action has already succeeded, so nothing here reaches its caller: a failure is logged with its class and code
+ * only, never with the person's e-mail or address. Nothing is journaled when no box was ticked or consents are
+ * switched off in the store view.
  */
 class SubmissionRecorder
 {
@@ -39,7 +39,7 @@ class SubmissionRecorder
      * @param PostedConsents $posted
      * @param RequestInterface $request
      * @param StoreManagerInterface $storeManager
-     * @param RemoteAddress $remoteAddress
+     * @param ClientAddressInterface $clientAddress The store's visitor address of the request
      * @param ConsentConfigInterface $config
      * @param ConsentSubmissionFactoryInterface $submissions
      * @param ConsentRecorderInterface $recorder
@@ -49,7 +49,7 @@ class SubmissionRecorder
         private readonly PostedConsents $posted,
         private readonly RequestInterface $request,
         private readonly StoreManagerInterface $storeManager,
-        private readonly RemoteAddress $remoteAddress,
+        private readonly ClientAddressInterface $clientAddress,
         private readonly ConsentConfigInterface $config,
         private readonly ConsentSubmissionFactoryInterface $submissions,
         private readonly ConsentRecorderInterface $recorder,
@@ -78,7 +78,7 @@ class SubmissionRecorder
                 return;
             }
             $this->journaled[$formCode] = true;
-            $address = (string)$this->remoteAddress->getRemoteAddress();
+            $address = $this->clientAddress->current();
             $this->recorder->recordGiven($this->submissions->create(
                 $formCode,
                 $storeId,

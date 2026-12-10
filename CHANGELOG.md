@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-10
+
+### Changed
+- The client address journaled with ticked boxes, a placed order's consents, a withdrawal on the consents page and a storefront unsubscribe is the store's visitor address from `hryvinskyi/magento2-client-address` (`ClientAddressInterface::current()`), no longer Magento's remote address. A store that names the header its proxy sets (**Stores** > **Configuration** > **General** > **Web** > **Visitor Address**) records that header's address; a store that names none records what Magento resolves, as before.
+- Requires `hryvinskyi/magento2-client-address` ^1.1.
+
 ## [1.0.1] - 2026-12-09
 
 ### Added

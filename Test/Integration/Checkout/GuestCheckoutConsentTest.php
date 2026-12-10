@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\PrivacyConsentFrontend\Test\Integration\Checkout;
 
+use Hryvinskyi\ClientAddress\Api\ClientAddressInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\ConsentDraftFactoryInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\ConsentRepositoryInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\Data\ConsentAction;
@@ -188,6 +189,7 @@ class GuestCheckoutConsentTest extends TestCase
         }
         $applicationRequest->setServer(new Parameters(['REMOTE_ADDR' => self::CLIENT_ADDRESS]));
         $objectManager->removeSharedInstance(RemoteAddress::class);
+        $objectManager->removeSharedInstance(ClientAddressInterface::class, true);
 
         // The REST area's path begins with its front name and the store code
         $path = '/rest/default/V1/guest-carts/' . Checkout::fixtureValue('mask', 'masked_id') . '/payment-information';

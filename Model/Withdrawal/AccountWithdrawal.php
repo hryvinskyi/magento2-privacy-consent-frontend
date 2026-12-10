@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\PrivacyConsentFrontend\Model\Withdrawal;
 
+use Hryvinskyi\ClientAddress\Api\ClientAddressInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\ConsentRepositoryInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\ConsentWithdrawalInterface;
 use Magento\Customer\Model\Session;
 use Magento\Framework\Exception\LocalizedException;
-use Magento\Framework\HTTP\PhpEnvironment\RemoteAddress;
 use Magento\Framework\Phrase;
 use Magento\Store\Model\StoreManagerInterface;
 
@@ -30,14 +30,14 @@ class AccountWithdrawal
      * @param ConsentRepositoryInterface $consents
      * @param Session $customerSession
      * @param StoreManagerInterface $storeManager
-     * @param RemoteAddress $remoteAddress
+     * @param ClientAddressInterface $clientAddress The store's visitor address of the request
      */
     public function __construct(
         private readonly ConsentWithdrawalInterface $withdrawal,
         private readonly ConsentRepositoryInterface $consents,
         private readonly Session $customerSession,
         private readonly StoreManagerInterface $storeManager,
-        private readonly RemoteAddress $remoteAddress
+        private readonly ClientAddressInterface $clientAddress
     ) {
     }
 
@@ -50,7 +50,7 @@ class AccountWithdrawal
      */
     public function withdraw(string $consentCode): Phrase
     {
-        $address = (string)$this->remoteAddress->getRemoteAddress();
+        $address = $this->clientAddress->current();
         $this->withdrawal->withdraw(
             (int)$this->customerSession->getCustomerId(),
             $consentCode,

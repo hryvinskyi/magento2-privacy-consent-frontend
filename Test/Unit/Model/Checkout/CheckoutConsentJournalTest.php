@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\PrivacyConsentFrontend\Test\Unit\Model\Checkout;
 
+use Hryvinskyi\ClientAddress\Api\ClientAddressInterface;
 use Hryvinskyi\PrivacyConsentFrontend\Model\Checkout\CheckoutConsentJournal;
 use Hryvinskyi\PrivacyConsentFrontend\Model\Checkout\PostedCheckoutConsents;
 use Hryvinskyi\PrivacyConsentFrontend\Test\Unit\Fake\ConsentConfigFake;
@@ -17,7 +18,6 @@ use Hryvinskyi\PrivacyConsentFrontend\Test\Unit\Fake\LoggerFake;
 use Hryvinskyi\PrivacyConsentFrontend\Test\Unit\Fake\PostedConsentFake;
 use Hryvinskyi\PrivacyConsentFrontend\Test\Unit\Fake\RecorderFake;
 use Hryvinskyi\PrivacyConsentFrontend\Test\Unit\Fake\SubmissionFactoryFake;
-use Magento\Framework\HTTP\PhpEnvironment\RemoteAddress;
 use Magento\Quote\Api\Data\PaymentExtension;
 use Magento\Quote\Api\Data\PaymentInterface;
 use Magento\Sales\Api\Data\OrderInterface;
@@ -25,9 +25,9 @@ use Magento\Sales\Api\OrderRepositoryInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The consents ticked for a placed order are journaled in the order's store view while consents are switched on
- * there, and a failure to journal them is logged without personal data and never fails the order, which is placed
- * by then.
+ * The consents ticked for a placed order are journaled in the order's store view, with the store's visitor address,
+ * while consents are switched on there, and a failure to journal them is logged without personal data and never
+ * fails the order, which is placed by then.
  */
 class CheckoutConsentJournalTest extends TestCase
 {
@@ -50,8 +50,11 @@ class CheckoutConsentJournalTest extends TestCase
         $journal->record(self::SWITCHED_ON_ORDER_ID, $this->payment(), null);
 
         self::assertSame(
-            [self::SWITCHED_ON_STORE_ID],
-            array_map(static fn ($submission): int => $submission->getStoreId(), $recorder->submissions)
+            [[self::SWITCHED_ON_STORE_ID, self::CLIENT_ADDRESS]],
+            array_map(
+                static fn ($submission): array => [$submission->getStoreId(), $submission->getClientAddress()],
+                $recorder->submissions
+            )
         );
     }
 
@@ -91,8 +94,8 @@ class CheckoutConsentJournalTest extends TestCase
         $orders->method('get')->willReturnCallback(fn (int $orderId): OrderInterface => $this->order(
             $orderId === self::SWITCHED_ON_ORDER_ID ? self::SWITCHED_ON_STORE_ID : self::SWITCHED_OFF_STORE_ID
         ));
-        $remoteAddress = $this->createMock(RemoteAddress::class);
-        $remoteAddress->method('getRemoteAddress')->willReturn(self::CLIENT_ADDRESS);
+        $clientAddress = $this->createMock(ClientAddressInterface::class);
+        $clientAddress->method('current')->willReturn(self::CLIENT_ADDRESS);
 
         return new CheckoutConsentJournal(
             $orders,
@@ -101,7 +104,7 @@ class CheckoutConsentJournalTest extends TestCase
             new ConsentSubjectFactoryFake(),
             new SubmissionFactoryFake(),
             $recorder,
-            $remoteAddress,
+            $clientAddress,
             $logger
         );
     }

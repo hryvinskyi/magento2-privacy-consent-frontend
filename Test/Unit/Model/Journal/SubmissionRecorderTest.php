@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\PrivacyConsentFrontend\Test\Unit\Model\Journal;
 
+use Hryvinskyi\ClientAddress\Api\ClientAddressInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\Data\ConsentSubjectInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\Data\ConsentSubmissionInterface;
 use Hryvinskyi\PrivacyConsentFrontend\Model\Form\PostedConsents;
@@ -19,16 +20,15 @@ use Hryvinskyi\PrivacyConsentFrontend\Test\Unit\Fake\PostedConsentFactoryFake;
 use Hryvinskyi\PrivacyConsentFrontend\Test\Unit\Fake\RecorderFake;
 use Hryvinskyi\PrivacyConsentFrontend\Test\Unit\Fake\SubmissionFactoryFake;
 use Magento\Framework\App\RequestInterface;
-use Magento\Framework\HTTP\PhpEnvironment\RemoteAddress;
 use Magento\Store\Api\Data\StoreInterface;
 use Magento\Store\Model\StoreManagerInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
  * After a form's action succeeded, the boxes ticked in the request are handed to the journal with the form, the
- * store view, the subject, the reference and the client's address — once per form in a request. The form's action
- * has already succeeded, so a journal failure never reaches it: it is logged without the person's data. A store
- * view with consents switched off records nothing.
+ * store view, the subject, the reference and the store's visitor address — once per form in a request. The form's
+ * action has already succeeded, so a journal failure never reaches it: it is logged without the person's data. A
+ * store view with consents switched off records nothing.
  */
 class SubmissionRecorderTest extends TestCase
 {
@@ -166,14 +166,14 @@ class SubmissionRecorderTest extends TestCase
         $store->method('getId')->willReturn((string)self::STORE_ID);
         $storeManager = $this->createMock(StoreManagerInterface::class);
         $storeManager->method('getStore')->willReturn($store);
-        $remoteAddress = $this->createMock(RemoteAddress::class);
-        $remoteAddress->method('getRemoteAddress')->willReturn(self::ADDRESS);
+        $clientAddress = $this->createMock(ClientAddressInterface::class);
+        $clientAddress->method('current')->willReturn(self::ADDRESS);
 
         return new SubmissionRecorder(
             new PostedConsents(new PostedConsentFactoryFake()),
             $request,
             $storeManager,
-            $remoteAddress,
+            $clientAddress,
             new ConsentConfigFake($enabledStoreIds),
             new SubmissionFactoryFake(),
             $recorder,

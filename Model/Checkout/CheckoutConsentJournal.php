@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\PrivacyConsentFrontend\Model\Checkout;
 
+use Hryvinskyi\ClientAddress\Api\ClientAddressInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\ConsentConfigInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\ConsentRecorderInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\ConsentSubjectFactoryInterface;
 use Hryvinskyi\PrivacyConsentApi\Api\ConsentSubmissionFactoryInterface;
-use Magento\Framework\HTTP\PhpEnvironment\RemoteAddress;
 use Magento\Quote\Api\Data\PaymentInterface;
 use Magento\Sales\Api\OrderRepositoryInterface;
 use Psr\Log\LoggerInterface;
@@ -34,7 +34,7 @@ class CheckoutConsentJournal
      * @param ConsentSubjectFactoryInterface $subjects
      * @param ConsentSubmissionFactoryInterface $submissions
      * @param ConsentRecorderInterface $recorder
-     * @param RemoteAddress $remoteAddress
+     * @param ClientAddressInterface $clientAddress The store's visitor address of the request that placed the order
      * @param LoggerInterface $logger
      */
     public function __construct(
@@ -44,7 +44,7 @@ class CheckoutConsentJournal
         private readonly ConsentSubjectFactoryInterface $subjects,
         private readonly ConsentSubmissionFactoryInterface $submissions,
         private readonly ConsentRecorderInterface $recorder,
-        private readonly RemoteAddress $remoteAddress,
+        private readonly ClientAddressInterface $clientAddress,
         private readonly LoggerInterface $logger
     ) {
     }
@@ -69,7 +69,7 @@ class CheckoutConsentJournal
             if (!$this->config->isEnabled($storeId)) {
                 return;
             }
-            $address = (string)$this->remoteAddress->getRemoteAddress();
+            $address = $this->clientAddress->current();
             $this->recorder->recordGiven($this->submissions->create(
                 CheckoutConsentCheck::FORM_CODE,
                 $storeId,

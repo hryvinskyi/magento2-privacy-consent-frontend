@@ -27,13 +27,14 @@ The storefront half of the privacy consent suite: consent checkboxes in the regi
 - **Withdrawal.** The button journals a `withdrawn` record, then runs each withdrawal action of the consent, and shows `You withdrew your consent to "<title>".` The customer returns to the page of this store they came from, or else to the consents page. A required consent has no button, and a forged request to withdraw one, one already withdrawn or one never given writes nothing and shows the reason.
 - **The newsletter action.** The `newsletter_unsubscribe` withdrawal action unsubscribes the customer from the newsletter of the store view where they withdrew.
 - **Every unsubscribe is a withdrawal.** When a newsletter subscriber's status changes from subscribed to unsubscribed on the account page, through the e-mail link, in the admin or through the API, each consent that is shown in the subscriber's store view, lists the `newsletter_unsubscribe` action and was last given by that subscriber gets a `withdrawn` record with the form code `unsubscribe`. A subscriber that belongs to a customer account is journaled twice over: for the account, by what the account gave, and for its e-mail address alone, by what the address gave as a guest. A subscription made as a guest and linked to an account later therefore gets its `withdrawn` record for the address, naming no customer, and the account gets none unless it gave the consent itself. The visitor's client address is stored only when the unsubscribe is made on the storefront (the account page or the e-mail link); an unsubscribe made in the admin, through the API or by a scheduled job stores none, because the address would be the staff member's or the server's. No withdrawal action runs: the unsubscribe already happened. After a withdrawal on the consents page the account's latest record is already `withdrawn`, so the unsubscribe it causes writes nothing more for the account; the e-mail address gets its own `withdrawn` record when it last gave the consent as a guest.
+- **The address is the store's visitor address.** A journaled row's client address is the one `hryvinskyi/magento2-client-address` gives for the request: the header the store names under **Stores** > **Configuration** > **General** > **Web** > **Visitor Address** while it holds exactly one address, else the address Magento resolves. Magento resolves the left-most `X-Forwarded-For` entry, which the visitor writes, so a store behind a proxy names the header that proxy sets; otherwise a visitor chooses the address recorded with their consent. The core keeps the address in full or anonymised, as its address mode says.
 - **Failures never reach the shopper.** A failure to journal a ticked box or a withdrawal is written to `var/log/hryvinskyi/privacy_consent.log` with the form, the exception's class and its code, and never an e-mail address or a client address. The form's own action, the placed order and the visitor's page are not affected.
 
 ## Requirements
 
 - Magento Open Source or Adobe Commerce 2.4.x with a Luma-based theme. The suite is built and tested on 2.4.9.
 - PHP 8.1 to 8.5.
-- `hryvinskyi/magento2-privacy-consent-api` ^1.0, `hryvinskyi/magento2-privacy-consent` ^1.0 and `hryvinskyi/magento2-theme-assets` ^1.0.
+- `hryvinskyi/magento2-privacy-consent-api` ^1.0, `hryvinskyi/magento2-privacy-consent` ^1.0, `hryvinskyi/magento2-client-address` ^1.1 and `hryvinskyi/magento2-theme-assets` ^1.0.
 - The platform's Customer, Contact, Newsletter, Review, Checkout, Quote, Sales and Store modules.
 
 ## Installation
@@ -242,7 +243,7 @@ class RecordRegistrationConsent implements ObserverInterface
 }
 ```
 
-`SubmissionRecorder::record(formCode, subject, reference)` reads the ticked boxes, the store view and the client address from the current request. It journals a form at most once per request, does nothing when no box was ticked, and never throws. The subject comes from the core's `ConsentSubjectFactoryInterface` (`forCustomer`, `forGuest` or `anonymous`). The action name compares in lower case, the way Magento names an action's events.
+`SubmissionRecorder::record(formCode, subject, reference)` reads the ticked boxes, the store view and the store's visitor address (`Hryvinskyi\ClientAddress\Api\ClientAddressInterface`) from the current request. It journals a form at most once per request, does nothing when no box was ticked, and never throws. The subject comes from the core's `ConsentSubjectFactoryInterface` (`forCustomer`, `forGuest` or `anonymous`). The action name compares in lower case, the way Magento names an action's events.
 
 The checkout does not post a request parameter, so its hook builds a submission from the payment's `privacy_consents` and calls the core's recorder directly.
 

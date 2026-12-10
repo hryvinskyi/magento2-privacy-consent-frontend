@@ -9,13 +9,13 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\PrivacyConsentFrontend\Model\Withdrawal;
 
+use Hryvinskyi\ClientAddress\Api\ClientAddressInterface as VisitorAddressInterface;
 use Magento\Framework\App\Area;
 use Magento\Framework\App\State;
 use Magento\Framework\Exception\LocalizedException;
-use Magento\Framework\HTTP\PhpEnvironment\RemoteAddress;
 
 /**
- * The client address of a request that runs in the storefront area
+ * The store's visitor address of a request that runs in the storefront area
  *
  * The storefront covers the account page and the link of an e-mail. A request of the admin, the API or a scheduled
  * job comes from a staff member's, an integration's or the server's address, which is no evidence about the person
@@ -25,11 +25,11 @@ class StorefrontClientAddress implements ClientAddressInterface
 {
     /**
      * @param State $appState
-     * @param RemoteAddress $remoteAddress
+     * @param VisitorAddressInterface $visitorAddress The store's visitor address of the request
      */
     public function __construct(
         private readonly State $appState,
-        private readonly RemoteAddress $remoteAddress
+        private readonly VisitorAddressInterface $visitorAddress
     ) {
     }
 
@@ -46,7 +46,7 @@ class StorefrontClientAddress implements ClientAddressInterface
         if ($area !== Area::AREA_FRONTEND) {
             return null;
         }
-        $address = (string)$this->remoteAddress->getRemoteAddress();
+        $address = $this->visitorAddress->current();
 
         return $address !== '' ? $address : null;
     }
